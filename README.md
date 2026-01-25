@@ -1,2 +1,2 @@
-# KGkairos07-project
-KG카이로스7기 과제본
+# DPS(Dungeon & Fighter Memory)
+본 프로젝트는 
