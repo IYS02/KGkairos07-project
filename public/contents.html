@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>DPM - 컨텐츠 길라잡이</title>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --border-color: #e1e4e8;
+            --text-color: #24292e;
+            --point-color: #0366d6;
+            --raid-color: #d73a49;
+            --legion-color: #f66a0a;
+            --normal-color: #28a745;
+        }
+
+        body { font-family: 'Malgun Gothic', sans-serif; padding: 0; margin: 0; background-color: var(--bg-color); color: var(--text-color); }
+
+        /* 내비게이션 바 */
+        .navbar {
+            display: flex; justify-content: center; align-items: center;
+            gap: 40px; padding: 15px 0; background-color: #fff;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky; top: 0; z-index: 1000;
+        }
+        .navbar a { text-decoration: none; color: #586069; font-size: 15px; font-weight: bold; transition: 0.2s; }
+        .navbar a:hover, .navbar a.active { color: var(--point-color); border-bottom: 2px solid var(--point-color); padding-bottom: 5px; }
+
+        .container { max-width: 1250px; margin: 50px auto; padding: 0 20px; display: flex; flex-direction: column-reverse; } 
+        
+        .header-title { text-align: center; margin-bottom: 50px; order: 10; }
+        .header-title h1 { font-size: 32px; font-weight: 900; }
+
+        /* 로드맵 레이아웃 */
+        .roadmap-container { display: flex; flex-direction: column-reverse; gap: 40px; align-items: center; }
+
+        .snake-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            width: 100%;
+        }
+        .snake-row.reverse { flex-direction: row-reverse; }
+
+        /* 카드 디자인 */
+        .content-card {
+            width: 210px;
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .content-card:hover { transform: scale(1.03); border-color: var(--point-color); }
+
+        .card-type { padding: 10px 0; font-size: 13px; font-weight: bold; }
+        .card-fame { padding: 6px 0; font-size: 12px; color: #666; background: #fafafa; border-top: 1px solid #f0f0f0; }
+        .card-img-wrap { width: 100%; height: 150px; overflow: hidden; background: #000; }
+        .card-img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+        .card-name { padding: 15px 5px; font-size: 15px; font-weight: bold; color: #1b1f23; min-height: 45px; display: flex; align-items: center; justify-content: center; }
+
+        /* 타입별 스타일 */
+        .type-레이드 { color: var(--raid-color); border-top: 4px solid var(--raid-color); }
+        .type-레기온 { color: var(--legion-color); border-top: 4px solid var(--legion-color); }
+        .type-상급던전 { color: var(--normal-color); border-top: 4px solid var(--normal-color); }
+
+        /* 화살표 스타일 */
+        .h-arrow { font-size: 24px; color: #adb5bd; font-weight: bold; }
+        .v-arrow-row { width: 100%; display: flex; height: 50px; position: relative; }
+        .v-arrow { font-size: 35px; color: var(--point-color); font-weight: bold; position: absolute; }
+        .v-arrow.right { right: 100px; } 
+        .v-arrow.left { left: 100px; }
+
+        /* 이미지 전체 보기 모달 스타일 */
+        .modal {
+            display: none; position: fixed; z-index: 2000; left: 0; top: 0;
+            width: 100%; height: 100%; background-color: rgba(0,0,0,0.85);
+            justify-content: center; align-items: center;
+        }
+        .modal-content { max-width: 90%; max-height: 90%; border-radius: 8px; animation: zoomIn 0.3s ease; }
+        @keyframes zoomIn { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .close-modal { position: absolute; top: 30px; right: 40px; color: #fff; font-size: 50px; font-weight: bold; cursor: pointer; }
+
+        /* 네오플 기술표기 로고 스타일 추가 */
+        .neople-attribution {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 5px 10px;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .neople-attribution img {
+            width: 150px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html">캐릭터 검색</a>
+        <a href="guide.html">템셋팅 가이드</a>
+        <a href="contents.html" class="active">컨텐츠 길라잡이</a>
+        <a href="tips.html">캐릭별 육성팁</a>
+    </nav>
+
+    <div class="container">
+        <div class="header-title">
+            <h1>Contents Roadmap</h1>
+            <p>명성치 순서에 따른 던전앤파이터 길라잡이 (이미지 클릭 시 크게 보기)</p>
+        </div>
+
+        <div id="roadmap" class="roadmap-container">
+            <!-- 하단 1줄 -->
+            <div class="snake-row">
+                <div class="content-card" onclick="openModal('https://bbscdn.df.nexon.com/data6/commu/202404/436246ea-0c72-ac5e-1604-6793536b260a.png')"><div class="card-type type-레이드">레이드</div><div class="card-fame">입장 명성치 : 26,633</div><div class="card-img-wrap"><img class="card-img" src="https://bbscdn.df.nexon.com/data6/commu/202404/436246ea-0c72-ac5e-1604-6793536b260a.png"></div><div class="card-name">아스라한 (무의 장막)</div></div>
+                <div class="h-arrow">→</div>
+                <div class="content-card" onclick="openModal('https://bbscdn.df.nexon.com/data6/commu/202404/436246ea-0c72-ac5e-1604-6793536b260a.png')"><div class="card-type type-레이드">레이드</div><div class="card-fame">입장 명성치 : 30,135</div><div class="card-img-wrap"><img class="card-img" src="https://bbscdn.df.nexon.com/data6/commu/202404/436246ea-0c72-ac5e-1604-6793536b260a.png"></div><div class="card-name">아스라한 (안개의 신,무)</div></div>
+                <div class="h-arrow">→</div>
+                <div class="content-card" onclick="openModal('https://bbscdn.df.nexon.com/data6/commu/202412/5b4f5141-22f4-528f-fa75-f69a69348afe.png')"><div class="card-type type-상급던전">상급던전</div><div class="card-fame">입장 명성치 : 34,749</div><div class="card-img-wrap"><img class="card-img" src="https://bbscdn.df.nexon.com/data6/commu/202412/5b4f5141-22f4-528f-fa75-f69a69348afe.png"></div><div class="card-name">달이 잠긴 호수</div></div>
+                <div class="h-arrow">→</div>
+                <div class="content-card" onclick="openModal('https://bbscdn.df.nexon.com/data6/commu/202502/068af9b8-8f4d-c769-45ba-a5600b04100b.jpg')"><div class="card-type type-레기온">레기온</div><div class="card-fame">입장 명성치 : 41,929</div><div class="card-img-wrap"><img class="card-img" src="https://bbscdn.df.nexon.com/data6/commu/202502/068af9b8-8f4d-c769-45ba-a5600b04100b.jpg"></div><div class="card-name">미의 여신 베누스 (1단)</div></div>
+                <div class="h-arrow">→</div>
+                <div class="content-card" onclick="openModal('https://bbscdn.df.nexon.com/data6/commu/202412/dac45a81-a69b-4f4a-517a-c69e92e71e02.png')"><div class="card-type type-상급던전">상급던전</div><div class="card-fame">입장 명성치 : 44,929</div><div class="card-img-wrap"><img class="card-img" src="https://bbscdn.df.nexon.com/data6/commu/202412/dac45a81-a69b-4f4a-517a-c69e92e71e02.png"></div><div class="card-name">애쥬어 메인</div></div>
+            </div>
+
+            <div class="v-arrow-row"><div class="v-arrow right">↑</div></div>
+
+            <!-- 중간 2줄 -->
+            <div class="snake-row reverse">
+                <div class="content-card" onclick="openModal('https://bbscdn.df.nexon.com/data6/commu/202504/d3b74deb-db54-fdab-49ad-c931964c6af2.jpg')"><div class="card-type type-레이드">레이드</div><div class="card-fame">입장 명성치 : 47,684</div><div class="card-img-wrap"><img class="card-img" src="https://bbscdn.df.nexon.com/data6/commu/202504/d3b74deb-db54-fdab-49ad-c931964c6af2.jpg"></div><div class="card-name">만들어진 신 나벨 (무의지 장벽)</div></div>
+                <div class="h-arrow">←</div>
+                <div class="content-card" onclick="openModal('https://bbscdn.df.nexon.com/data6/commu/202501/e424dcad-dce2-7f09-c7cf-e896c08c78b1.jpg')"><div class="card-type type-상급던전">상급던전</div><div class="card-fame">입장 명성치 : 48,988</div><div class="card-img-wrap"><img class="card-img" src="https://bbscdn.df.nexon.com/data6/commu/202501/e424dcad-dce2-7f09-c7cf-e896c08c78b1.jpg"></div><div class="card-name">죽음의 여신전</div></div>
+                <div class="h-arrow">←</div>
+                <div class="content-card" onclick="openModal('https://bbscdn.df.nexon.com/data6/commu/202502/c7c153d9-a61b-72ad-b1b0-20e25f43ab9d.jpg')"><div class="card-type type-레기온">레기온</div><div class="card-fame">입장 명성치 : 51,527</div><div class="card-img-wrap"><img class="card-img" src="https://bbscdn.df.nexon.com/data6/commu/202502/c7c153d9-a61b-72ad-b1b0-20e25f43ab9d.jpg"></div><div class="card-name">미의 여신 베누스 (2단)</div></div>
+                <div class="h-arrow">←</div>
+                <div class="content-card" onclick="openModal('https://bbscdn.df.nexon.com/data6/commu/202505/32664a0a-50e7-aa89-ff8b-85372c92625a.png')"><div class="card-type type-상급던전">상급던전</div><div class="card-fame">입장 명성치 : 52,952</div><div class="card-img-wrap"><img class="card-img" src="https://bbscdn.df.nexon.com/data6/commu/202505/32664a0a-50e7-aa89-ff8b-85372c92625a.png"></div><div class="card-name">해방된 흉몽</div></div>
+                <div class="h-arrow">←</div>
+                <div class="content-card" onclick="openModal('https://bbscdn.df.nexon.com/data6/commu/202502/6c1da472-cb85-2161-7e4c-b7f6062976a3.jpg')"><div class="card-type type-레기온">레기온</div><div class="card-fame">입장 명성치 : 54,580</div><div class="card-img-wrap"><img class="card-img" src="https://bbscdn.df.nexon.com/data6/commu/202502/6c1da472-cb85-2161-7e4c-b7f6062976a3.jpg"></div><div class="card-name">미의 여신 베누스 (강림)</div></div>
+            </div>
+
+            <div class="v-arrow-row"><div class="v-arrow left">↑</div></div>
+
+            <!-- 상단 3줄 -->
+            <div class="snake-row">
+                <div class="content-card" onclick="openModal('https://bbscdn.df.nexon.com/data6/commu/202505/04b1a069-3e90-3873-f362-1b3904e7af2b.jpg')"><div class="card-type type-레이드">레이드</div><div class="card-fame">입장 명성치 : 61,757</div><div class="card-img-wrap"><img class="card-img" src="https://bbscdn.df.nexon.com/data6/commu/202505/04b1a069-3e90-3873-f362-1b3904e7af2b.jpg"></div><div class="card-name">만들어진 신 나벨 (무지의 악)</div></div>
+                <div class="h-arrow">→</div>
+                <div class="content-card" onclick="openModal('https://bbscdn.df.nexon.com/data6/commu/202512/0776f11d-e039-3428-21ec-04d1c8507d2c.png')"><div class="card-type type-레이드">레이드</div><div class="card-fame">입장 명성치 : 63,257</div><div class="card-img-wrap"><img class="card-img" src="https://bbscdn.df.nexon.com/data6/commu/202512/0776f11d-e039-3428-21ec-04d1c8507d2c.png"></div><div class="card-name">디레지에 (서막)</div></div>
+                <div class="h-arrow">→</div>
+                <div class="content-card" onclick="openModal('https://bbscdn.df.nexon.com/data6/commu/202508/e9a4d1bd-c5fe-1d5a-3fce-9ab0145990a1.png')"><div class="card-type type-레이드">레이드</div><div class="card-fame">입장 명성치 : 73,988</div><div class="card-img-wrap"><img class="card-img" src="https://bbscdn.df.nexon.com/data6/commu/202508/e9a4d1bd-c5fe-1d5a-3fce-9ab0145990a1.png"></div><div class="card-name">이내 황혼전</div></div>
+                <div class="h-arrow">→</div>
+                <div class="content-card" onclick="openModal('https://bbscdn.df.nexon.com/data6/commu/202512/0776f11d-e039-3428-21ec-04d1c8507d2c.png')"><div class="card-type type-레이드">레이드</div><div class="card-fame">입장 명성치 : 77,399</div><div class="card-img-wrap"><img class="card-img" src="https://bbscdn.df.nexon.com/data6/commu/202512/0776f11d-e039-3428-21ec-04d1c8507d2c.png"></div><div class="card-name">디레지에 (종막)</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 이미지 크게 보기 모달 -->
+    <div id="imageModal" class="modal" onclick="closeModal()">
+        <span class="close-modal">&times;</span>
+        <img class="modal-content" id="modalImg">
+    </div>
+
+    <!-- 네오플 공식 기술표기 로고 (가로형) -->
+    <a href="https://developers.neople.co.kr" target="_blank" class="neople-attribution">
+        <img src="https://developers.neople.co.kr/static/images/logo_attribution_horizontal.png" alt="Powered by NEOPLE OPEN API">
+    </a>
+
+    <script>
+        function openModal(imgSrc) {
+            const modal = document.getElementById('imageModal');
+            const modalImg = document.getElementById('modalImg');
+            modal.style.display = 'flex';
+            modalImg.src = imgSrc;
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('imageModal');
+            modal.style.display = 'none';
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === "Escape") closeModal();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>DPM - 던전앤파이터 메모리</title>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --navbar-bg: #ffffff;
+            --border-color: #e1e4e8;
+            --text-color: #24292e;
+            --point-color: #0366d6;
+            --fav-active: #ffca28; /* 즐겨찾기 별 색상 */
+        }
+
+        body { 
+            font-family: 'Malgun Gothic', sans-serif; 
+            padding: 0; margin: 0; 
+            background-color: var(--bg-color); 
+            color: var(--text-color); 
+        }
+
+        /* 상단 내비게이션 바 */
+        .navbar {
+            display: flex; justify-content: center; align-items: center;
+            gap: 40px; padding: 15px 0;
+            background-color: var(--navbar-bg);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky; top: 0; z-index: 1000;
+        }
+        .navbar a {
+            text-decoration: none; color: #586069;
+            font-size: 15px; font-weight: bold; transition: 0.2s;
+        }
+        .navbar a:hover, .navbar a.active { color: var(--point-color); }
+
+        /* 메인 로고 영역 (검은 배경 제거 기술 적용) */
+        .site-header {
+            display: flex; justify-content: center; align-items: center;
+            gap: 15px; margin-top: 80px; margin-bottom: 50px;
+        }
+        
+        /* [핵심] 검은 배경 이미지를 흰 배경에 투명하게 합성하는 이중 블렌딩 */
+        .logo-wrapper {
+            background-color: #000; /* 검은색 베이스 */
+            mix-blend-mode: multiply; /* 흰 바탕 위에서 검은색을 증발시킴 */
+            width: 70px; height: 70px;
+            display: flex; justify-content: center; align-items: center;
+            border-radius: 10px;
+        }
+        .site-logo-img {
+            width: 100%; height: 100%;
+            background-image: url('logo.PNG'); /* public 폴더의 파일 */
+            background-size: contain; background-repeat: no-repeat; background-position: center;
+            mix-blend-mode: screen; /* 검은 배경 속에서 밝은 아이콘만 추출 */
+            filter: contrast(1.2) brightness(1.1);
+        }
+        
+        .site-title { font-size: 56px; font-weight: 900; color: #1b1f23; letter-spacing: 2px; line-height: 1; }
+        .site-subtitle { color: #6a737d; font-size: 14px; margin-top: 5px; font-weight: bold; text-align: center; }
+
+        /* 검색창 컨테이너 */
+        .search-container { 
+            max-width: 800px; margin: 0 auto 100px;
+            background: #fff; padding: 40px; border-radius: 16px; 
+            border: 1px solid var(--border-color); 
+            box-shadow: 0 12px 28px rgba(0,0,0,0.06);
+        }
+
+        .input-group { display: flex; gap: 10px; margin-bottom: 35px; }
+        select, input, button { padding: 15px; font-size: 16px; background: #fff; border: 1px solid #d1d5da; border-radius: 8px; }
+        input { flex: 1; outline: none; }
+        input:focus { border-color: var(--point-color); }
+        button { background-color: #24292e; color: white; cursor: pointer; border: none; font-weight: bold; padding: 0 30px; }
+        button:hover { background-color: #000; }
+
+        /* 즐겨찾기 & 최근검색 섹션 */
+        .history-section {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 40px; border-top: 1px solid #f0f2f5; padding-top: 30px;
+        }
+        .history-column h3 { font-size: 13px; margin-bottom: 15px; color: #959da5; font-weight: bold; letter-spacing: 1px; }
+        .history-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 12px 15px; background: #f6f8fa; border-radius: 8px;
+            margin-bottom: 10px; font-size: 14px; cursor: pointer;
+            transition: 0.2s; border: 1px solid transparent;
+        }
+        .history-item:hover { border-color: #d1d5da; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .history-item .server { color: var(--point-color); font-weight: bold; margin-right: 10px; font-size: 12px; }
+        
+        /* 즐겨찾기 별 토글 스타일 */
+        .btn-fav { font-size: 22px; color: #d1d5da; cursor: pointer; margin-right: 10px; transition: 0.2s; user-select: none; }
+        .btn-fav:hover { transform: scale(1.2); }
+        .btn-fav.active { color: var(--fav-active) !important; text-shadow: 0 0 5px rgba(255,202,40,0.5); }
+        
+        .btn-del { color: #d1d5da; cursor: pointer; padding: 0 5px; font-size: 18px; }
+        .btn-del:hover { color: #d73a49; }
+
+        /* 결과 창 */
+        #results { margin-top: 40px; }
+        .char-card { 
+            display: flex; align-items: center; border: 1px solid #e1e4e8; border-radius: 12px;
+            padding: 20px; margin-bottom: 15px; gap: 20px; cursor: pointer; transition: 0.2s;
+        }
+        .char-card:hover { border-color: var(--point-color); background-color: #f8f9fa; }
+        .char-img { width: 80px; height: 80px; object-fit: contain; background: #f6f8fa; border-radius: 8px; }
+        /* 네오플 기술표기 로고 스타일 */
+        .neople-attribution {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999; /* 최상단에 위치 */
+            background-color: rgba(255, 255, 255, 0.8); /* 살짝 투명한 배경 */
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: opacity 0.3s;
+        }
+
+        .neople-attribution:hover {
+            opacity: 1;
+        }
+
+        .neople-attribution img {
+            width: 150px; /* 로고 크기 조절 */
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="active">캐릭터 검색</a>
+        <a href="guide.html">템셋팅 가이드</a>
+        <a href="contents.html">컨텐츠 길라잡이</a>
+        <a href="tips.html">캐릭별 육성팁</a>
+    </nav>
+
+    <header class="site-header">
+        <div class="logo-wrapper">
+            <div class="site-logo-img"></div>
+        </div>
+        <div class="site-title-group">
+            <div class="site-title">D.P.M</div>
+            <div class="site-subtitle">Dungeon & Fighter Memory</div>
+        </div>
+    </header>
+
+    <div class="search-container">
+        <div class="input-group">
+            <select id="serverList"><option value="all">전체 서버</option></select>
+            <input type="text" id="charName" placeholder="캐릭터명을 입력하세요" onkeyup="if(window.event.keyCode==13){searchChar()}">
+            <button onclick="searchChar()">검색</button>
+        </div>
+
+        <div class="history-section">
+            <div class="history-column">
+                <h3>RECENT SEARCHES</h3>
+                <div id="recentList"></div>
+            </div>
+            <div class="history-column">
+                <h3>FAVORITES</h3>
+                <div id="favList"></div>
+            </div>
+        </div>
+
+        <div id="results"></div>
+    </div>
+
+    <script>
+        // 1. 서버 목록 로드
+        fetch('/api/servers').then(res => res.json()).then(data => {
+            const select = document.getElementById('serverList');
+            data.rows.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.serverId; opt.textContent = s.serverName;
+                select.appendChild(opt);
+            });
+        });
+
+        // 2. 검색 및 즐겨찾기 로직
+        let recentSearches = JSON.parse(localStorage.getItem('recentSearches') || '[]');
+        let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+
+        function updateHistoryUI() {
+            const rList = document.getElementById('recentList');
+            const fList = document.getElementById('favList');
+
+            // 최근 검색 목록 (별 상태 체크 포함)
+            rList.innerHTML = recentSearches.map((item, idx) => {
+                const isFav = favorites.some(f => f.charName === item.charName && f.serverId === item.serverId);
+                return `
+                <div class="history-item">
+                    <div class="info" onclick="quickSearch('${item.serverId}', '${item.charName}')">
+                        <span class="server">${item.serverName}</span> <span>${item.charName}</span>
+                    </div>
+                    <span class="btn-fav ${isFav ? 'active' : ''}" 
+                          onclick="toggleFavorite('${item.serverId}', '${item.serverName}', '${item.charName}', event)">★</span>
+                    <span class="btn-del" onclick="removeRecent(${idx}, event)">✕</span>
+                </div>`;
+            }).join('');
+
+            // 즐겨찾기 목록
+            fList.innerHTML = favorites.map((item, idx) => `
+                <div class="history-item">
+                    <div class="info" onclick="quickSearch('${item.serverId}', '${item.charName}')">
+                        <span class="server">${item.serverName}</span> <span>${item.charName}</span>
+                    </div>
+                    <span class="btn-del" onclick="removeFavorite(${idx}, event)">✕</span>
+                </div>
+            `).join('');
+        }
+
+        // 즐겨찾기 토글 (노란색 별 실시간 반영)
+        function toggleFavorite(serverId, serverName, charName, e) {
+            e.stopPropagation();
+            const index = favorites.findIndex(f => f.charName === charName && f.serverId === serverId);
+            
+            if (index > -1) {
+                favorites.splice(index, 1); // 제거
+            } else {
+                if(favorites.length >= 10) return alert("즐겨찾기는 최대 10개까지 가능합니다.");
+                favorites.unshift({ serverId, serverName, charName }); // 추가
+            }
+            
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+            updateHistoryUI(); // UI 즉시 업데이트
+        }
+
+        function searchChar() {
+            const serverId = document.getElementById('serverList').value;
+            const serverName = document.getElementById('serverList').options[document.getElementById('serverList').selectedIndex].text;
+            const charName = document.getElementById('charName').value.trim();
+            const resultDiv = document.getElementById('results');
+
+            if(!charName) return;
+
+            // 최근 검색 저장 (10개 제한)
+            recentSearches = recentSearches.filter(s => s.charName !== charName || s.serverId !== serverId);
+            recentSearches.unshift({ serverId, serverName, charName });
+            if(recentSearches.length > 10) recentSearches.pop();
+            localStorage.setItem('recentSearches', JSON.stringify(recentSearches));
+            updateHistoryUI();
+
+            resultDiv.innerHTML = "<div style='text-align:center; padding:20px;'>조회 중...</div>";
+            fetch(`/api/search?serverId=${serverId}&characterName=${encodeURIComponent(charName)}`)
+                .then(res => res.json()).then(data => {
+                    resultDiv.innerHTML = "";
+                    if (!data.rows || data.rows.length === 0) {
+                        resultDiv.innerHTML = "<div style='text-align:center; padding:20px;'>캐릭터를 찾을 수 없습니다.</div>"; return;
+                    }
+                    data.rows.forEach(c => {
+                        const imgUrl = `https://img-api.neople.co.kr/df/servers/${c.serverId}/characters/${c.characterId}?zoom=1`;
+                        resultDiv.innerHTML += `
+                            <div class="char-card" onclick="location.href='detail.html?serverId=${c.serverId}&characterId=${c.characterId}'">
+                                <img src="${imgUrl}" class="char-img">
+                                <div class="char-info">
+                                    <div style="font-weight:bold; font-size:18px;">${c.characterName}</div>
+                                    <div style="color:#6a737d; font-size:13px; margin-top:5px;">${c.serverName} | Lv.${c.level} | ${c.jobGrowName}</div>
+                                </div>
+                            </div>`;
+                    });
+                });
+        }
+
+        function quickSearch(sid, name) {
+            document.getElementById('serverList').value = sid;
+            document.getElementById('charName').value = name;
+            searchChar();
+        }
+
+        function removeRecent(idx, e) {
+            e.stopPropagation(); recentSearches.splice(idx, 1);
+            localStorage.setItem('recentSearches', JSON.stringify(recentSearches)); updateHistoryUI();
+        }
+
+        function removeFavorite(idx, e) {
+            e.stopPropagation(); favorites.splice(idx, 1);
+            localStorage.setItem('favorites', JSON.stringify(favorites)); updateHistoryUI();
+        }
+
+        updateHistoryUI();
+    </script>
+    <!-- 네오플 공식 기술표기 로고 (가로형) -->
+    <a href="https://developers.neople.co.kr" target="_blank" class="neople-attribution">
+        <img src="https://developers.neople.co.kr/static/images/logo_attribution_horizontal.png" alt="Powered by NEOPLE OPEN API">
+    </a>
+    
+</body>
+</html>

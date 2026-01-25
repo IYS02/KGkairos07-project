@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>캐릭터 상세 정보 - DNF API</title>
+    <style>
+        :root { --bg: #0d1117; --window: #1c2128; --border: #444c56; --text: #adbac7; --point: #539bf5; --fame: #eac54f; }
+        body { background-color: var(--bg); color: var(--text); font-family: 'Malgun Gothic', sans-serif; display: flex; justify-content: center; padding: 20px; }
+        .main-container { display: flex; gap: 20px; max-width: 1200px; width: 100%; }
+
+        /* 좌측 정보창 */
+        .info-window { width: 650px; background-color: var(--window); border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
+        .profile-section { display: flex; justify-content: space-between; align-items: center; height: 380px; }
+        
+        .slots-grid { display: grid; grid-template-columns: repeat(2, 55px); gap: 10px; }
+        .slot { width: 55px; height: 55px; background: #000; border: 1px solid #444; border-radius: 4px; position: relative; cursor: pointer; }
+        .slot img { width: 100%; height: 100%; object-fit: contain; }
+        
+        /* 강화/증폭/제련 수치 */
+        .val-tag { position: absolute; bottom: 1px; right: 2px; font-size: 11px; font-weight: bold; text-shadow: 1px 1px 2px #000; pointer-events: none; }
+        .is-amp { color: #ff00ff; } /* 증폭: 분홍 */
+        .is-reinf { color: #ffffff; } /* 강화: 흰색 */
+        .is-refine { color: #00ffff; margin-left: 2px; } /* 제련: 하늘 */
+
+        .char-portrait { text-align: center; flex: 1; }
+        .char-portrait img { width: 220px; }
+
+        /* 장비/융합 스위치 */
+        .switch-box { margin-top: 20px; display: flex; align-items: center; justify-content: center; gap: 15px; }
+        .switch { position: relative; width: 60px; height: 28px; cursor: pointer; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #333; transition: .3s; border-radius: 28px; border: 1px solid #555; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 3px; background: white; transition: .3s; border-radius: 50%; }
+        input:checked + .slider { background: #347d39; }
+        input:checked + .slider:before { transform: translateX(31px); }
+
+        /* 우측 상세 설명창 */
+        .detail-pane { width: 480px; background: var(--window); border: 1px solid var(--border); border-radius: 8px; padding: 20px; height: fit-content; max-height: 850px; overflow-y: auto; }
+        .detail-header { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 15px; }
+        .detail-name { font-size: 19px; font-weight: bold; color: #ffca28; }
+        .detail-item { margin-bottom: 15px; padding: 12px; background: #0d1117; border-radius: 6px; border-left: 4px solid var(--point); }
+        .detail-label { color: var(--point); font-weight: bold; cursor: pointer; display: inline-block; transition: 0.2s; }
+        .detail-label:hover { text-shadow: 0 0 5px var(--point); }
+        .detail-content { white-space: pre-wrap; font-size: 14px; color: #eee; line-height: 1.7; margin-top: 8px; }
+        
+        /* 말머리 이미지 (토글) */
+        .toggle-img-box { display: none; margin-top: 10px; padding: 5px; background: #1c2128; border: 1px solid #444; border-radius: 4px; text-align: center; }
+        .toggle-img-box img { max-width: 60px; display: block; margin: 0 auto; }
+        .toggle-img-box span { font-size: 11px; color: #888; }
+
+        /* 하단 스탯 */
+        .status-area { margin-top: 25px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #0d1117; padding: 15px; border-radius: 6px; border: 1px solid #333; }
+        .status-row { display: flex; justify-content: space-between; border-bottom: 1px solid #222; padding: 4px 0; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="info-window">
+            <button onclick="history.back()" style="background:none; border:1px solid #444; color:#888; cursor:pointer; padding:5px 12px; margin-bottom:10px; border-radius:4px;">← 돌아가기</button>
+            <div class="profile-section">
+                <div class="slots-grid">
+                    <div class="slot" id="slot-어깨"></div><div class="slot" id="slot-상의"></div>
+                    <div class="slot" id="slot-하의"></div><div class="slot" id="slot-벨트"></div>
+                    <div class="slot" id="slot-신발"></div>
+                </div>
+                <div class="char-portrait">
+                    <img id="char-img">
+                    <div id="char-lv-job" style="color:#888; font-size:14px; margin-top:10px;"></div>
+                    <div id="char-name" style="font-size:24px; font-weight:bold; margin: 5px 0;"></div>
+                    <div style="color:var(--fame); font-size:22px; font-weight:bold;"> 명성 <span id="char-fame"></span></div>
+                </div>
+                <div class="slots-grid">
+                    <div class="slot" id="slot-무기"></div><div class="slot" id="slot-칭호"></div>
+                    <div class="slot" id="slot-팔찌"></div><div class="slot" id="slot-목걸이"></div>
+                    <div class="slot" id="slot-보조장비"></div><div class="slot" id="slot-반지"></div>
+                    <div class="slot" id="slot-귀걸이"></div><div class="slot" id="slot-마법석"></div>
+                </div>
+            </div>
+
+            <div class="switch-box">
+                <span style="font-weight:bold; font-size:14px;">장비 MODE</span>
+                <label class="switch">
+                    <input type="checkbox" id="mode-sw" onchange="handleModeChange()">
+                    <span class="slider"></span>
+                </label>
+                <span style="font-weight:bold; font-size:14px;">융합 MODE</span>
+            </div>
+
+            <div class="status-area" id="stat-list"></div>
+        </div>
+
+        <div class="detail-pane" id="detail-pane">
+            <p style="text-align:center; margin-top:200px; color:#555;">장착 슬롯을 클릭하여 세부 정보를 확인하세요.</p>
+        </div>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const serverId = params.get('serverId'), characterId = params.get('characterId');
+        let equips = [];
+
+        async function init() {
+            try {
+                const [stR, eqR] = await Promise.all([
+                    fetch(`/api/character-status?serverId=${serverId}&characterId=${characterId}`),
+                    fetch(`/api/character-equip?serverId=${serverId}&characterId=${characterId}`)
+                ]);
+                const st = await stR.json();
+                equips = (await eqR.json()).equipment || [];
+                
+                renderBase(st);
+                renderStats(st.status);
+                handleModeChange();
+            } catch(e) { console.error(e); }
+        }
+
+        function renderBase(d) {
+            document.getElementById('char-img').src = `https://img-api.neople.co.kr/df/servers/${serverId}/characters/${characterId}?zoom=2`;
+            document.getElementById('char-name').innerText = d.characterName;
+            document.getElementById('char-lv-job').innerText = `Lv.${d.level} ${d.jobGrowName}`;
+            document.getElementById('char-fame').innerText = (d.fame || 0).toLocaleString();
+        }
+
+        function renderStats(ss) {
+            const list = document.getElementById('stat-list');
+            const targets = ['HP', '힘', '지능', '체력', '정신력', '물리 공격', '마법 공격', '독립 공격', '공격 속도', '캐스팅 속도', '이동 속도', '모든 속성 강화'];
+            const map = {}; ss.forEach(s => map[s.name] = s.value);
+            list.innerHTML = targets.map(t => `<div class="status-row"><span>${t}</span><span style="color:#50ff50">${map[t]||0}</span></div>`).join('');
+        }
+
+        function handleModeChange() {
+            const isFusionMode = document.getElementById('mode-sw').checked;
+            document.querySelectorAll('.slot').forEach(s => { s.innerHTML = ""; s.onclick = null; });
+
+            equips.forEach(item => {
+                const sId = mapSlot(item.slotName);
+                if(!sId) return;
+                const el = document.getElementById(sId);
+
+                // 장비 모드일 때 보여줄 아이템 vs 융합 모드일 때 보여줄 아이템(융합석/업그레이드)
+                let targetItem = item;
+                let isFusionItem = false;
+
+                if(isFusionMode) {
+                    if(item.upgradeInfo || item.fusionId) {
+                        isFusionItem = true;
+                    } else {
+                        // 융합이 안 된 부위는 장비 모드 그대로 또는 비우기 (여기선 장비를 흐릿하게 표시)
+                        el.style.opacity = "0.3";
+                    }
+                } else {
+                    el.style.opacity = "1";
+                }
+
+                const displayId = isFusionItem ? (item.upgradeInfo?.itemId || item.fusionId) : item.itemId;
+                const displayName = isFusionItem ? (item.upgradeInfo?.itemName || "융합 장비") : item.itemName;
+
+                let h = `<img src="https://img-api.neople.co.kr/df/items/${displayId}" title="${displayName}">`;
+                
+                // 수치 표시 (장비 모드일 때만 강화/증폭/제련 표시)
+                if(!isFusionMode) {
+                    const reinf = item.reinforce || 0;
+                    const refine = item.refine || 0;
+                    const isAmp = !!item.amplificationName;
+                    
+                    let tag = "";
+                    if(reinf > 0) tag += `<span class="${isAmp ? 'is-amp' : 'is-reinf'}">+${reinf}</span>`;
+                    if(refine > 0) tag += `<span class="is-refine">(${refine})</span>`;
+                    
+                    if(tag) h += `<div class="val-tag">${tag}</div>`;
+                }
+
+                el.innerHTML = h;
+                el.onclick = () => showDetail(item);
+            });
+        }
+
+        function mapSlot(n) {
+            if(n.includes("머리어깨")) return "slot-어깨"; if(n.includes("상의")) return "slot-상의";
+            if(n.includes("하의")) return "slot-하의"; if(n.includes("벨트")) return "slot-벨트";
+            if(n.includes("신발")) return "slot-신발"; if(n.includes("무기")) return "slot-무기";
+            if(n.includes("칭호")) return "slot-칭호"; if(n.includes("팔찌")) return "slot-팔찌";
+            if(n.includes("목걸이")) return "slot-목걸이"; if(n.includes("보조장비")) return "slot-보조장비";
+            if(n.includes("반지")) return "slot-반지"; if(n.includes("귀걸이")) return "slot-귀걸이";
+            if(n.includes("마법석")) return "slot-마법석"; return null;
+        }
+
+        function showDetail(item) {
+            const pane = document.getElementById('detail-pane');
+            
+            // 마법 부여 처리
+            let encT = "없음";
+            if(item.enchant && item.enchant.status) {
+                encT = item.enchant.status.map(s => `${s.name} +${s.value}`).join(', ');
+            } else if(item.enchant && item.enchant.explain) {
+                encT = item.enchant.explain;
+            }
+
+            // 조율(바칼 옵션 등) 처리
+            let tuneT = "없음";
+            if(item.bakalInfo && item.bakalInfo.options) {
+                tuneT = item.bakalInfo.options.map(o => o.explain).join('\n');
+            }
+
+            // 장비 옵션
+            let optT = item.explain || (item.fixedOption ? item.fixedOption.explain : "옵션 정보가 없습니다.");
+            
+            // 융합 정보
+            let fusT = item.upgradeInfo ? item.upgradeInfo.itemName : "없음";
+
+            pane.innerHTML = `
+                <div class="detail-header">
+                    <img src="https://img-api.neople.co.kr/df/items/${item.itemId}" width="50">
+                    <div class="detail-name">${item.itemName}</div>
+                </div>
+                <div class="detail-body">
+                    <div class="detail-item">
+                        <span class="detail-label" onclick="tgl('enc-img')"> (마법 부여) </span>
+                        <div class="detail-content" style="color:#50ff50">${encT}</div>
+                        <div id="enc-img" class="toggle-img-box">
+                            <img src="https://img-api.neople.co.kr/df/items/${item.itemId}">
+                            <span>보주/카드 이미지</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label"> (조율 단계) </span>
+                        <div class="detail-content">${tuneT}</div>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label"> (장비 옵션) </span>
+                        <div class="detail-content">${optT}</div>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label" onclick="tgl('fus-img')"> (융합석) </span>
+                        <div class="detail-content">${fusT}</div>
+                        <div id="fus-img" class="toggle-img-box">
+                            ${item.upgradeInfo ? `<img src="https://img-api.neople.co.kr/df/items/${item.upgradeInfo.itemId || item.fusionId}">` : '<span>융합 정보 없음</span>'}
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function tgl(id) {
+            const box = document.getElementById(id);
+            box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+        }
+
+        init();
+    </script>
+</body>
+</html>

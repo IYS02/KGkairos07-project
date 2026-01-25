@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>DPM - 템셋팅 가이드</title>
+    <style>
+        :root {
+            --bg: #ffffff; --border: #e1e4e8; --point: #0366d6; --success: #347d39;
+            --spectrum: linear-gradient(to right, #6d32ff, #3264ff, #32ccff, #32ff64, #ffff32, #ff9632, #ff3232);
+            --inc: #d73a49; --dec: #0366d6;
+        }
+        body { font-family: 'Malgun Gothic', sans-serif; margin: 0; background: var(--bg); color: #24292e; }
+
+        /* 내비게이션 바 */
+        .navbar { display: flex; justify-content: center; gap: 40px; padding: 15px 0; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: #fff; z-index: 1000; }
+        .navbar a { text-decoration: none; color: #586069; font-size: 15px; font-weight: bold; }
+        .navbar a.active { color: var(--point); border-bottom: 2px solid var(--point); padding-bottom: 5px; }
+
+        /* 검색 컨테이너 */
+        .search-container { max-width: 800px; margin: 30px auto 20px; background: #fff; padding: 25px; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(0,0,0,0.05); }
+        .input-group { display: flex; gap: 10px; margin-bottom: 15px; }
+        select, input, button { padding: 12px; font-size: 14px; border: 1px solid #d1d5da; border-radius: 6px; }
+        input { flex: 1; outline: none; }
+        button { background: #24292e; color: #fff; border: none; cursor: pointer; font-weight: bold; padding: 0 20px; }
+
+        .char-profile-bar { display: flex; align-items: center; gap: 15px; padding: 12px; background: #f8f9fa; border-radius: 10px; margin-bottom: 15px; display: none; }
+        .profile-img { width: 45px; height: 45px; border-radius: 50%; background: #fff; border: 1px solid #eee; }
+
+        /* 명성 스펙트럼 바 레이아웃 교정 */
+        .fame-section { max-width: 800px; margin: 60px auto 80px; position: relative; }
+        .fame-labels { display: flex; justify-content: space-between; font-size: 13px; font-weight: bold; color: #888; }
+        .fame-bar-bg { height: 18px; background: #eee; border-radius: 9px; position: relative; margin-top: 10px; }
+        .fame-bar-fill { height: 100%; width: 0%; border-radius: 9px; background: var(--spectrum); opacity: 0.3; transition: 1s; }
+        .fame-bar-after { height: 100%; width: 0%; border-radius: 9px; background: var(--spectrum); position: absolute; top:0; left:0; transition: 1s; z-index: 2; }
+        
+        .marker { position: absolute; text-align: center; transition: left 1s; white-space: nowrap; z-index: 10; width: 120px; margin-left: -60px; }
+        .marker .msg { padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: bold; color: #fff; }
+        .marker.current { top: -45px; } .marker.current .msg { background: #888; }
+        .marker.current .arrow { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid #888; margin: 0 auto; }
+        
+        .marker.after { bottom: -45px; } .marker.after .msg { background: var(--point); }
+        .marker.after .arrow { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 6px solid var(--point); margin: 0 auto; }
+
+        .fame-max-label { position: absolute; right: 0; top: -20px; font-weight: bold; color: #333; font-size: 14px; }
+        .fame-footer-text { position: absolute; right: 0; bottom: -22px; color: #d73a49; font-weight: bold; font-size: 12px; }
+
+        /* 시뮬레이터 본체 */
+        .guide-box { max-width: 900px; margin: 0 auto 100px; border: 1px solid var(--border); border-radius: 12px; padding: 30px; }
+        .guide-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .btn-group { display: flex; gap: 8px; }
+        .btn { padding: 6px 14px; border-radius: 4px; font-size: 13px; font-weight: bold; cursor: pointer; border: none; }
+        .btn-apply { background: var(--success); color: #fff; }
+        .btn-reset { background: #6e7681; color: #fff; }
+
+        .sim-content { display: grid; grid-template-columns: 1fr 420px; gap: 30px; }
+        .sim-visual { background: #1c2128; border-radius: 12px; padding: 30px; display: flex; justify-content: center; gap: 40px; position: relative; box-shadow: inset 0 0 20px #000; }
+        
+        /* [11부위 정밀 배치] */
+        .slots-side { display: grid; grid-template-columns: repeat(2, 65px); gap: 15px; }
+        .slot { width: 65px; height: 65px; background: #000; border: 1px solid #444; border-radius: 4px; cursor: zoom-in; overflow: hidden; position: relative; }
+        .slot:hover { border-color: #fff; box-shadow: 0 0 10px rgba(255,255,255,0.4); }
+        .slot img { width: 100%; height: 100%; }
+
+        /* 스탯 비교창 */
+        .diff-container { margin-top: 20px; background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #eee; display: none; }
+        .diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 13px; }
+        .diff-row { display: flex; justify-content: space-between; border-bottom: 1px dotted #ccc; padding: 3px 0; }
+        .val-inc { color: var(--inc); font-weight: bold; }
+        .val-dec { color: var(--dec); font-weight: bold; }
+
+        /* 선택 패널 */
+        .selection-panel { 
+            position: absolute; top: 0; right: -260px; width: 240px; 
+            background: #2d333b; border: 1px solid #444; border-radius: 8px; 
+            padding: 12px; display: none; z-index: 100; color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+        }
+        .select-row { display: flex; align-items: center; gap: 10px; padding: 10px; cursor: pointer; border-bottom: 1px solid #3e444d; transition: 0.1s; }
+        .select-row:hover { background: #444c56; }
+        .select-row img { width: 35px; height: 35px; }
+
+        /* [추가] 네오플 기술표기 로고 스타일 */
+        .neople-attribution {
+            position: fixed; bottom: 20px; right: 20px; z-index: 9999;
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 5px 10px; border-radius: 4px; border: 1px solid #eee;
+        }
+        .neople-attribution img { width: 150px; display: block; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html">캐릭터 검색</a>
+        <a href="guide.html" class="active">템셋팅 가이드</a>
+        <a href="contents.html">컨텐츠 길라잡이</a>
+        <a href="tips.html">캐릭별 육성팁</a>
+    </nav>
+
+    <div class="search-container">
+        <div class="input-group">
+            <select id="serverList"><option value="all">전체 서버</option></select>
+            <input type="text" id="charName" placeholder="캐릭터명을 입력하세요" onkeyup="if(window.event.keyCode==13){searchChar()}">
+            <button onclick="searchChar()">검색</button>
+        </div>
+        <div class="char-profile-bar" id="charProfile">
+            <img id="p-img" class="profile-img">
+            <div class="profile-info"><h3 id="p-name" style="margin:0;">캐릭터명</h3><p id="p-desc" style="font-size:12px; color:#666;"></p></div>
+        </div>
+    </div>
+
+    <!-- 명성 바 영역 -->
+    <div class="fame-section">
+        <div class="fame-labels"><span>START 16,316</span></div>
+        <div class="fame-max-label">77,399</div>
+        <div class="fame-bar-bg">
+            <div id="fameFill" class="fame-bar-fill"></div>
+            <div id="fameAfter" class="fame-bar-after"></div>
+            <div id="markerCurr" class="marker current" style="left:0%"><div class="msg">현재 스펙업 구간</div><div class="arrow"></div></div>
+            <div id="markerAfter" class="marker after" style="left:0%"><div class="arrow" style="transform:rotate(180deg)"></div><div class="msg">적용 후 스펙업 구간</div></div>
+        </div>
+        <div class="fame-footer-text">엔드컨텐츠 필요명성치</div>
+    </div>
+
+    <div class="guide-box">
+        <div class="guide-header">
+            <h2 style="margin:0; font-size:20px;">1) 세트 포인트 시뮬레이션</h2>
+            <div class="btn-group">
+                <button class="btn btn-apply" onclick="applySim()">적용</button>
+                <button class="btn btn-reset" onclick="resetSim()">초기화</button>
+            </div>
+        </div>
+
+        <div class="sim-content">
+            <div class="sim-desc">
+                <p>장비를 클릭하면 <strong>레벨 100 이상 동일 세트 및 고유 장비</strong> 목록이 나타납니다.</p>
+                <div id="diff-box" class="diff-container">
+                    <h4 style="margin:0 0 10px; font-size:14px; color:#333;">스탯 변화 합산</h4>
+                    <div id="diff-grid" class="diff-grid"></div>
+                </div>
+            </div>
+
+            <div class="sim-visual">
+                <!-- 좌측 5부위 -->
+                <div class="slots-side">
+                    <div class="slot" id="slot-0" title="머리어깨"></div><div class="slot" id="slot-1" title="상의"></div>
+                    <div class="slot" id="slot-2" title="하의"></div><div class="slot" id="slot-3" title="벨트"></div>
+                    <div class="slot" id="slot-4" title="신발"></div>
+                </div>
+                <!-- 우측 6부위 -->
+                <div class="slots-side">
+                    <div class="slot" id="slot-5" title="팔찌"></div><div class="slot" id="slot-6" title="목걸이"></div>
+                    <div class="slot" id="slot-7" title="보조장비"></div><div class="slot" id="slot-8" title="반지"></div>
+                    <div class="slot" id="slot-9" title="귀걸이"></div><div class="slot" id="slot-10" title="마법석"></div>
+                </div>
+                <!-- 선택 패널 -->
+                <div id="selection-panel" class="selection-panel"><div id="selection-list"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- [필수] 네오플 공식 기술표기 로고 -->
+    <a href="https://developers.neople.co.kr" target="_blank" class="neople-attribution">
+        <img src="https://developers.neople.co.kr/static/images/logo_attribution_horizontal.png" alt="Powered by NEOPLE OPEN API">
+    </a>
+
+    <script>
+        const MIN_FAME = 16316, MAX_FAME = 77399;
+        const slotTitles = ["머리어깨", "상의", "하의", "벨트", "신발", "팔찌", "목걸이", "보조장비", "반지", "귀걸이", "마법석"];
+        let currentChar = null, originalEquips = [], simEquips = [];
+
+        fetch('/api/servers').then(res => res.json()).then(data => {
+            const select = document.getElementById('serverList');
+            data.rows.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.serverId; opt.textContent = s.serverName; select.appendChild(opt);
+            });
+        });
+
+        async function searchChar() {
+            const sid = document.getElementById('serverList').value;
+            const cname = document.getElementById('charName').value.trim();
+            if(!cname) return;
+            const res = await fetch(`/api/search?serverId=${sid}&characterName=${encodeURIComponent(cname)}`);
+            const data = await res.json();
+            if(data.rows && data.rows.length > 0) {
+                currentChar = data.rows[0];
+                document.getElementById('charProfile').style.display = 'flex';
+                document.getElementById('p-img').src = `https://img-api.neople.co.kr/df/servers/${sid}/characters/${currentChar.characterId}?zoom=1`;
+                document.getElementById('p-name').innerText = currentChar.characterName;
+                document.getElementById('p-desc').innerText = `명성 ${currentChar.fame.toLocaleString()} | ${currentChar.jobGrowName}`;
+                updateBar(currentChar.fame, 'curr');
+                loadEquips();
+            }
+        }
+
+        async function loadEquips() {
+            const res = await fetch(`/api/character-equip?serverId=${currentChar.serverId}&characterId=${currentChar.characterId}`);
+            const data = await res.json();
+            const sorted = [];
+            slotTitles.forEach(title => {
+                const found = data.equipment.find(e => e.slotName.includes(title));
+                sorted.push(found || { itemName: "미착용", itemId: "", slotName: title });
+            });
+            originalEquips = JSON.parse(JSON.stringify(sorted));
+            simEquips = JSON.parse(JSON.stringify(sorted));
+            renderGrid();
+        }
+
+        function renderGrid() {
+            simEquips.forEach((eq, idx) => {
+                const el = document.getElementById(`slot-${idx}`);
+                el.innerHTML = eq.itemId ? `<img src="https://img-api.neople.co.kr/df/items/${eq.itemId}">` : "";
+                el.onclick = () => openSelection(idx);
+            });
+        }
+
+        async function openSelection(idx) {
+            const currentItem = simEquips[idx];
+            if(!currentItem.itemId) return;
+
+            const panel = document.getElementById('selection-panel');
+            const list = document.getElementById('selection-list');
+            panel.style.display = 'block';
+            list.innerHTML = "<div style='font-size:11px; text-align:center;'>필터링 중...</div>";
+
+            const detail = await fetch(`/api/item-detail?itemId=${currentItem.itemId}`).then(r => r.json());
+            const curSet = detail.setItemName;
+            const slotKeyword = slotTitles[idx].replace("머리어깨", "어깨").replace("보조장비", "보조").replace("마법석", "마법");
+
+            const searchRes = await fetch(`/api/item-search?itemName=${encodeURIComponent(slotKeyword)}`).then(r => r.json());
+
+            const filtered = searchRes.rows.filter(item => {
+                const isLevelOk = item.itemAvailableLevel >= 100;
+                const isSlotOk = item.itemName.includes(slotKeyword);
+                const isSetOk = (curSet && item.setItemName === curSet);
+                const isUniqueOk = (item.setItemName === "고유 장비");
+                return isLevelOk && isSlotOk && (isSetOk || isUniqueOk);
+            });
+
+            if(filtered.length === 0) {
+                list.innerHTML = "<div style='font-size:11px; text-align:center;'>일치 장비 없음</div>";
+                return;
+            }
+
+            list.innerHTML = filtered.map(row => `
+                <div class="select-row" onclick="changeItem(${idx}, '${row.itemId}', '${row.itemName}')">
+                    <img src="https://img-api.neople.co.kr/df/items/${row.itemId}">
+                    <div style="display:flex; flex-direction:column; overflow:hidden;">
+                        <span style="font-weight:bold; color:${getRarityColor(row.itemRarity)}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${row.itemName}</span>
+                        <span style="font-size:10px; color:#888;">${row.itemRarity} | Lv.${row.itemAvailableLevel}</span>
+                    </div>
+                </div>`).join('');
+        }
+
+        function getRarityColor(r) {
+            const colors = {'태초':'#00d2ff', '에픽':'#ffcc00', '레전더리':'#ff7d00', '유니크':'#ff47ff'};
+            return colors[r] || '#fff';
+        }
+
+        function changeItem(idx, id, name) {
+            simEquips[idx].itemId = id;
+            simEquips[idx].itemName = name;
+            renderGrid();
+            document.getElementById('selection-panel').style.display = 'none';
+        }
+
+        async function applySim() {
+            const diffBox = document.getElementById('diff-box');
+            const diffGrid = document.getElementById('diff-grid');
+            diffBox.style.display = 'block';
+            diffGrid.innerHTML = "합산 중...";
+
+            let totalDelta = { "힘":0, "지능":0, "체력":0, "정신력":0, "물리 공격력":0, "마법 공격력":0, "명성":0 };
+
+            for(let i=0; i<simEquips.length; i++) {
+                if(simEquips[i].itemId !== originalEquips[i].itemId) {
+                    const [oldD, newD] = await Promise.all([
+                        originalEquips[i].itemId ? fetch(`/api/item-detail?itemId=${originalEquips[i].itemId}`).then(r => r.json()) : { status: [], itemFame: 0 },
+                        fetch(`/api/item-detail?itemId=${simEquips[i].itemId}`).then(r => r.json())
+                    ]);
+                    totalDelta["명성"] += (newD.itemFame || 1400) - (oldD.itemFame || 1200);
+                    newD.status?.forEach(s => { if(totalDelta[s.name] !== undefined) totalDelta[s.name] += s.value; });
+                    oldD.status?.forEach(s => { if(totalDelta[s.name] !== undefined) totalDelta[s.name] -= s.value; });
+                }
+            }
+
+            diffGrid.innerHTML = Object.entries(totalDelta).filter(([k])=>k!=="명성").map(([key, val]) => `
+                <div class="diff-row"><span>${key}</span><span class="${val>=0?'val-inc':'val-dec'}">${val>=0?'+':''}${val}</span></div>
+            `).join('');
+            updateBar(currentChar.fame + totalDelta["명성"], 'after');
+        }
+
+        function updateBar(fame, type) {
+            let per = ((fame - MIN_FAME) / (MAX_FAME - MIN_FAME)) * 100;
+            per = Math.max(0, Math.min(100, per));
+            if(type === 'curr') {
+                document.getElementById('fameFill').style.width = per + '%';
+                document.getElementById('markerCurr').style.left = per + '%';
+                document.getElementById('fameAfter').style.width = per + '%';
+                document.getElementById('markerAfter').style.left = per + '%';
+            } else {
+                document.getElementById('fameAfter').style.width = per + '%';
+                document.getElementById('markerAfter').style.left = per + '%';
+            }
+        }
+
+        function resetSim() {
+            simEquips = JSON.parse(JSON.stringify(originalEquips));
+            renderGrid();
+            updateBar(currentChar.fame, 'after');
+            document.getElementById('diff-box').style.display = 'none';
+            document.getElementById('selection-panel').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
