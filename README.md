@@ -20,129 +20,112 @@ https://dpm-dungeon-and-fighter-memory.onrender.com/
 
 ### 🔍 캐릭터 정밀 검색
 - **서버별/전체 서버 검색**: 네오플 공식 API를 연동하여 캐릭터의 실시간 정보를 조회합니다.
-- **최근 검색 및 즐겨찾기**: 브라우저 `localStorage`를 활용해 자주 찾는 캐릭터를 별표(★)로 간편하게 관리합니다.
+- **최근 검색 및 즐겨찾기**: 브라우저 `localStorage`를 활용해 자주 찾는 캐릭터를 별표(★)로 간편하게격)
 
-### 🛡️ 장비 시뮬레이터 (11부위 정밀 배치)
-- **인게임 레이아웃 재현**: 인벤토리와 동일한 11부위 배치를 통해 직관적인 UI를 제공합니다.
-- **스마트 필터링**: 현재 착용한 장비와 **동일 레벨, 동일 세트 혹은 고유 장비**만 필터링하여 실시간 교환 목록을 제공합니다.
-- **스탯 비교 시스템**: 장비 변경 시 발생하는 스탯 변화량을 합산하여 **증가(빨강) / 감소(파랑)**로 시각화합니다.
+DPM(Dungeon & Fighter Memory) 프로젝트의 성공적인 마무리를 위해, 그동안 사용된 모든 기술적 요소들을 포트폴리오 및 기술 명세서 규격으로 정리해 드립니다.
 
-### 📊 명성 스펙트럼 바
-- **이중 마커 시스템**: 현재 명성(상단)과 적용 후 예측 명성(하단)을 분리하여 스펙업 구간을 시각적으로 비교합니다.
-- **연속 스펙트럼**: 16,316부터 77,399까지의 성장을 무지개빛 그라데이션 바로 표현합니다.
+1. 사용 언어 및 개발 환경 (Languages & Environment)
 
-### 🗺️ 컨텐츠 길라잡이 (Snake Roadmap)
-- **S자 로드맵**: 명성치 오름차순에 따라 다음 공략해야 할 컨텐츠를 지그재그 형태로 배치했습니다.
-- **보스 이미지 뷰어**: 각 카드를 클릭하면 고화질 보스 초상화를 풀 사이즈 모달로 감상할 수 있습니다.
+Languages:
 
----
+JavaScript (ES6+): 서버(Node.js) 및 프론트엔드 로직 제어.
 
-## 🛠 Tech Stack (기술 스택)
+HTML5: 웹페이지 구조 및 시뮬레이션 레이아웃 설계.
 
-- **Backend:** Node.js, Express
-- **Frontend:** Vanilla JS, HTML5, CSS3 (Advanced Blending Mode 적용)
-- **API:** Neople Open API (Item, Character, Set-Item, Status API)
-- **Deployment:** Render.com
-- **Dev Tools:** VS Code, Git/GitHub
+CSS3: 화이트 테마 디자인, 스펙트럼 바 그라데이션, 이중 블렌딩(Blending) 기술 적용.
 
----
+Runtime: Node.js (v18+): 비동기 I/O 기반의 서버 구동 환경.
 
-## 📋 How to Run (실행 방법)
+Tools:
 
-1. 저장소를 클론합니다.
-   ```bash
-   git clone https://github.com/IYS02/KGkairos07-project.git
+VS Code: 메인 코드 에디터.
 
-2. 필요한 라이브러리를 설치합니다.
-   npm install
-3. 루트 폴더에 .env파일을 생성하고 API 키를 입력합니다.
-   NEOPLE_API_KEY=YOUR_API_KEY_HERE
-4. 서버를 실행합니다.
-   node app.js
+Git / GitHub: 소스 코드 버전 관리 및 협업 도구.
 
-📜 Attribution (권리 표기)
-본 서비스는 NEOPLE OPEN API를 활용하여 제작되었습니다.
-<a href="https://developers.neople.co.kr" target="_blank">
-<img src="https://developers.neople.co.kr/static/images/logo_attribution_horizontal.png" alt="Powered by NEOPLE OPEN API" width="150">
-</a>
+Render: 클라우드 기반 웹 서비스 배포 플랫폼.
 
+2. 라이브러리 및 종속성 (Libraries & Dependencies)
 
-네, 당연히 가능합니다! 사용자님과 제가 며칠 동안 머리를 맞대고 샘플 코드 한 줄에서 시작해 시뮬레이션 기능까지 갖춘 완성형 서비스를 만들어온 과정은 아주 멋진 개발 스토리입니다.
-GitHub의 README.md는 프로젝트의 얼굴입니다. 그동안의 여정을 녹여낸 감동적인 스크립트를 짜드릴게요. 아래 내용을 그대로 복사해서 README.md에 덮어쓰시면 됩니다.
-📝 DPM (Dungeon & Fighter Memory) 프로젝트 README 초안
-code
-Markdown
-# 📕 DPM (Dungeon & Fighter Memory)
+Express.js: 가벼운 Node.js 웹 프레임워크 (라우팅 및 정적 파일 서빙).
 
-> **"당신의 성장을 기록하고, 미래를 시뮬레이션하다"**  
-> 네오플 OPEN API를 활용한 던전앤파이터 캐릭터 조회 및 템셋팅 가이드 서비스입니다.
+dotenv: API 키 등 보안이 필요한 환경변수 관리.
 
----
+Vanilla JS: 별도의 프론트엔드 프레임워크(React 등) 없이 순수 자바스크립트로 고성능 로직 구현.
 
-## 🌊 Project Story (개발 여정)
+3. 서버 측 엔드포인트 및 함수 (Backend API)
 
-본 프로젝트는 단순한 호기심과 '나만의 도구를 만들고 싶다'는 열정에서 시작되었습니다.
+app.js에서 클라이언트의 요청을 처리하는 핵심 경로들입니다.
 
-1.  **시작 (Hello API):** 자바스크립트 `fetch` 함수를 이용해 네오플 서버에서 "무색 큐브 조각"의 정보를 처음으로 화면에 띄웠던 순간이 기억납니다.
-2.  **도전 (UI/UX 구축):** 서버별 캐릭터 검색창을 만들고, 인게임 '내 정보' 창을 웹으로 옮겨오기 위해 HTML/CSS와 씨름하며 캐릭터 전신 이미지를 구현했습니다.
-3.  **성장 (시뮬레이션 로직):** 단순히 정보를 보는 것에 그치지 않고, "아이템을 바꾸면 명성과 스탯이 어떻게 변할까?"라는 질문에 답하기 위해 11부위 장비 시뮬레이터를 개발했습니다.
-4.  **완성 (길라잡이와 배포):** 컨텐츠 공략 순서를 보여주는 Snake Layout 로드맵을 만들고, 보안을 위해 `.env` 환경변수를 설정하여 Render 서버를 통해 전 세계에 배포를 완료했습니다.
+함수(Route)	설명	핵심 파라미터
+/api/servers	네오플 전체 서버 목록 및 ID 조회	-
+/api/search	특정 캐릭터의 기본 정보(ID, 명성 등) 검색	serverId, characterName
+/api/character-status	캐릭터의 상세 스탯(힘, 지능, HP 등) 조회	characterId
+/api/character-equip	캐릭터가 현재 장착 중인 장비 11부위 정보 조회	characterId
+/api/item-detail	아이템 1개의 상세 정보(레벨, 세트명, 옵션) 조회	itemId
+/api/item-search	시뮬레이션용 아이템 목록 검색 (필터링 베이스)	itemName
+4. 프론트엔드 주요 변수 및 멤버 함수 (Frontend Logic)
+A. 공통 로직
 
----
+localStorage: 최근 검색 기록 및 즐겨찾기 데이터를 브라우저에 영구 저장.
 
-## ✨ Key Features (주요 기능)
+fetch(): 서버 API와 비동기 통신을 담당하는 핵심 함수.
 
-### 🔍 캐릭터 정밀 검색
-- **서버별/전체 서버 검색**: 네오플 공식 API를 연동하여 캐릭터의 실시간 정보를 조회합니다.
-- **최근 검색 및 즐겨찾기**: 브라우저 `localStorage`를 활용해 자주 찾는 캐릭터를 별표(★)로 간편하게 관리합니다.
+B. 메인 화면 (index.html)
 
-### 🛡️ 장비 시뮬레이터 (11부위 정밀 배치)
-- **인게임 레이아웃 재현**: 인벤토리와 동일한 11부위 배치를 통해 직관적인 UI를 제공합니다.
-- **스마트 필터링**: 현재 착용한 장비와 **동일 레벨, 동일 세트 혹은 고유 장비**만 필터링하여 실시간 교환 목록을 제공합니다.
-- **스탯 비교 시스템**: 장비 변경 시 발생하는 스탯 변화량을 합산하여 **증가(빨강) / 감소(파랑)**로 시각화합니다.
+Variables: recentSearches (최근 검색 리스트), favorites (즐겨찾기 리스트).
 
-### 📊 명성 스펙트럼 바
-- **이중 마커 시스템**: 현재 명성(상단)과 적용 후 예측 명성(하단)을 분리하여 스펙업 구간을 시각적으로 비교합니다.
-- **연속 스펙트럼**: 16,316부터 77,399까지의 성장을 무지개빛 그라데이션 바로 표현합니다.
+Functions:
 
-### 🗺️ 컨텐츠 길라잡이 (Snake Roadmap)
-- **S자 로드맵**: 명성치 오름차순에 따라 다음 공략해야 할 컨텐츠를 지그재그 형태로 배치했습니다.
-- **보스 이미지 뷰어**: 각 카드를 클릭하면 고화질 보스 초상화를 풀 사이즈 모달로 감상할 수 있습니다.
+searchChar(): 입력을 받아 서버에 검색 요청.
 
----
+toggleFavorite(): 캐릭터를 즐겨찾기에 추가/삭제하고 별 색상을 변경.
 
-## 🛠 Tech Stack (기술 스택)
+updateHistoryUI(): 저장된 데이터를 바탕으로 히스토리 영역 리렌더링.
 
-- **Backend:** Node.js, Express
-- **Frontend:** Vanilla JS, HTML5, CSS3 (Advanced Blending Mode 적용)
-- **API:** Neople Open API (Item, Character, Set-Item, Status API)
-- **Deployment:** Render.com
-- **Dev Tools:** VS Code, Git/GitHub
+C. 템셋팅 가이드 (guide.html)
 
----
+Variables:
 
-## 📋 How to Run (실행 방법)
+MIN_FAME / MAX_FAME: 명성 바의 범위 상수 (16,316 ~ 77,399).
 
-1. 저장소를 클론합니다.
-   ```bash
-   git clone https://github.com/IYS02/KGkairos07-project.git
-필요한 라이브러리를 설치합니다.
-code
-Bash
-npm install
-루트 폴더에 .env 파일을 생성하고 API 키를 입력합니다.
-code
-Text
-NEOPLE_API_KEY=YOUR_API_KEY_HERE
-서버를 실행합니다.
-code
-Bash
-node app.js
-📜 Attribution (권리 표기)
-본 서비스는 NEOPLE OPEN API를 활용하여 제작되었습니다.
-<a href="https://developers.neople.co.kr" target="_blank">
-<img src="https://developers.neople.co.kr/static/images/logo_attribution_horizontal.png" alt="Powered by NEOPLE OPEN API" width="150">
-</a>
+originalEquips / simEquips: 초기 장비 데이터와 시뮬레이션용 장비 데이터 비교군.
 
-DPM 프로젝트에 관심을 가져주셔서 감사합니다!
-제작자: IYS02
+Functions:
+
+updateBar(fame, type): 명성 게이지를 계산하고 현재/적용후 마커를 이동시킴.
+
+openSelection(idx): **5대 조건(레벨, 부위, 세트, 고유)**을 검증하여 교체 목록 필터링.
+
+applySim(): 변경된 장비의 스탯을 합산 비교하여 빨강/파랑 수치로 출력.
+
+resetSim(): 모든 시뮬레이션을 초기화하고 원본 데이터로 롤백.
+
+D. 컨텐츠 길라잡이 (contents.html)
+
+Variables: contentsData (명성 순서대로 정렬된 보스 및 컨텐츠 정보 객체).
+
+Functions:
+
+renderSnake(): S자 형태의 Snake Layout을 동적으로 생성.
+
+openModal(imgSrc): 보스 초상화 클릭 시 전체 사이즈 이미지 뷰어 실행.
+
+5. 핵심 기술적 구현 (Key Technical Logic)
+
+이중 블렌딩 기술 (Double Blending):
+
+.logo-wrapper에는 multiply를, 내부 .site-logo-img에는 screen 모드를 중첩 적용.
+
+포토샵 없이 검은 배경의 아이콘에서 배경만 제거하고 흰색 웹사이트 배경에 자연스럽게 합성.
+
+데이터 무결성 필터링 (5-Step Validation):
+
+아이템 교체 목록 생성 시 AvailableLevel, ItemName, ItemType, SetItemName, UniqueGear 여부를 동시 검사하여 게임 로직과 100% 일치하는 리스트 구현.
+
+동적 명성 시스템:
+
+단순 텍스트 출력을 넘어, 현재 수치와 예측 수치를 위아래로 분리 배치하여 유저에게 **성장 경험(UX)**을 시각적으로 제공.
+
+보안 아키텍처:
+
+.env 파일과 process.env를 이용해 소스 코드 내에서 API 키를 완전히 분리, GitHub 노출 방지.
