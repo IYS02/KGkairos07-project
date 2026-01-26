@@ -72,11 +72,15 @@ Render: 클라우드 기반 웹 서비스 배포 플랫폼.
 
 2. 라이브러리 및 종속성 (Libraries & Dependencies)
 
-Express.js: 가벼운 Node.js 웹 프레임워크 (라우팅 및 정적 파일 서빙).
-
-dotenv: API 키 등 보안이 필요한 환경변수 관리.
-
-Vanilla JS: 별도의 프론트엔드 프레임워크(React 등) 없이 순수 자바스크립트로 고성능 로직 구현.
+Express.js (express):
+용도: 웹 서버 구축의 핵심 라이브러리
+역할: 브라우저의 요청(캐릭터 검색, 아이템 조회 등)을 받아 네오플 API로 전달하고, HTML 파일들을 사용자에게 보여주는(Static Serving) 역할을 담당.
+dotenv (dotenv):
+용도: 환경 변수 관리 및 보안.
+역할: 네오플 API 키와 같은 민감한 정보를 소스 코드에 직접 적지 않고 .env 파일에 분리하여 저장, GitHub 등에 공개될 때 보안 사고를 방지.
+Built-in Fetch API:
+용도: HTTP 통신.
+역할: Node.js 18 버전 이상의 기본 기능을 사용하여 네오플 서버에 데이터를 요청후 수집. (별도의 axios 같은 라이브러리 없이 가볍게 구현)
 
 3. 서버 측 엔드포인트 및 함수 (Backend API)
 
